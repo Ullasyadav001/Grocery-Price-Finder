@@ -13,13 +13,6 @@ A complete grocery price comparison app that helps shoppers track supermarket de
 * **Backend & Hosting:** Firebase
 * **AI Integration:** Gemini API
 
-## 🚀 Quick Start
-```bash
-git clone https://github.com
-cd grocery-price-finder
-npm install
-npm run dev
-```
 
 Created with the help of Ai 
 
