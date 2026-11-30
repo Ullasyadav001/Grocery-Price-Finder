@@ -17,3 +17,6 @@ A complete grocery price comparison app that helps shoppers track supermarket de
 Created with the help of Ai 
 
 
+https://github.com/Ullasyadav001/Grocery-Price-Finder/releases/download/v2.0.0.0/Grocery.Price.Finder.1.apk
+
+
