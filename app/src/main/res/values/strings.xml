@@ -1,0 +1,45 @@
+<resources>
+    <string name="app_name">Grocery Price Finder</string>
+
+    <!-- Auth -->
+    <string name="auth_headline">Shop Smart Across Karnataka</string>
+    <string name="auth_subtitle">Scan barcodes in the aisle, track your ₹ budget in real time, and remember store-specific prices across every trip.</string>
+    <string name="auth_sign_in_google">Sign in with Google</string>
+    <string name="auth_cloud_sync_note">Your trips, budgets, and saved store prices sync automatically across devices and work offline in basement aisles.</string>
+    <string name="auth_feature_scanner">Live Aisle Barcode &amp; Manual Entry</string>
+    <string name="auth_feature_budget" formatted="false">Real-Time ₹80% &amp; 100% Budget Alerts</string>
+    <string name="auth_feature_stores">Karnataka Stores: DMart, Reliance, More &amp; More</string>
+
+    <!-- Navigation -->
+    <string name="nav_shop">Live Trip</string>
+    <string name="nav_history">History</string>
+    <string name="nav_analytics">Analytics</string>
+    <string name="nav_profile">Settings</string>
+
+    <!-- Store & Budget -->
+    <string name="select_store_title">Select Karnataka Store</string>
+    <string name="change_store">Change Store</string>
+    <string name="start_new_trip">Start Shopping Trip</string>
+    <string name="complete_trip">Complete Trip</string>
+    <string name="trip_budget_label">Trip Budget</string>
+    <string name="monthly_budget_label">Monthly Household Budget</string>
+    <string name="budget_warning_80">Approaching trip budget — over 80% used</string>
+    <string name="budget_alert_100">Trip budget exceeded! Review items before checkout</string>
+    <string name="budget_on_track">Within budget</string>
+
+    <!-- Scanner & Cart -->
+    <string name="scan_barcode">Scan Barcode</string>
+    <string name="quick_add_item">Quick Add</string>
+    <string name="empty_cart_title">Your Aisle Cart is Empty</string>
+    <string name="empty_cart_subtitle">Scan a product barcode in the aisle or tap Quick Add for loose produce and unbarcoded items.</string>
+    <string name="camera_permission_title">Camera Access Needed for Barcode Scanning</string>
+    <string name="camera_permission_rationale">Allow camera access to scan EAN/QR barcodes right in the grocery aisle, or switch to Quick Search below.</string>
+    <string name="grant_camera_permission">Enable Camera</string>
+    <string name="quick_add_price_title">New Barcode at This Store</string>
+    <string name="quick_add_price_subtitle">Add the price once and Grocery Price Finder will remember it for future trips at this store.</string>
+
+    <!-- History & Profile -->
+    <string name="duplicate_trip">Duplicate as New Trip</string>
+    <string name="sign_out">Sign Out</string>
+    <string name="saved_store_prices">My Saved Store Prices</string>
+</resources>

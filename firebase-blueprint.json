@@ -1,0 +1,104 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated shopper preferences, default Karnataka store, and household grocery budgets.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the user." },
+        "displayName": { "type": "string", "description": "Shopper display name." },
+        "email": { "type": "string", "description": "Optional email address." },
+        "defaultCity": { "type": "string", "description": "Default Karnataka city (e.g., Bengaluru, Mysuru)." },
+        "defaultStoreId": { "type": "string", "description": "Default supermarket identifier." },
+        "defaultStoreName": { "type": "string", "description": "Default supermarket display name." },
+        "defaultTripBudgetInr": { "type": "number", "description": "Default per-trip budget in INR." },
+        "monthlyBudgetInr": { "type": "number", "description": "Optional monthly household grocery budget in INR." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": ["userId", "displayName", "defaultCity", "defaultStoreId", "defaultStoreName", "defaultTripBudgetInr", "monthlyBudgetInr", "createdAt", "updatedAt"]
+    },
+    "StoreCatalogEntry": {
+      "title": "StoreCatalogEntry",
+      "description": "User-saved store-specific barcode and INR unit price remembered for future trips.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "barcode": { "type": "string", "description": "Scanned EAN/UPC/QR barcode string." },
+        "storeId": { "type": "string", "description": "Supermarket ID this price applies to." },
+        "storeName": { "type": "string", "description": "Supermarket display name." },
+        "productName": { "type": "string", "description": "Product name." },
+        "packSize": { "type": "string", "description": "Optional pack size (e.g., 500 ml, 1 kg)." },
+        "category": { "type": "string", "description": "Grocery category." },
+        "unitPriceInr": { "type": "number", "description": "Regular shelf unit price in INR." },
+        "mrpInr": { "type": "number", "description": "Optional printed MRP in INR." },
+        "offerPriceInr": { "type": "number", "description": "Optional store offer price in INR." },
+        "offerLabel": { "type": "string", "description": "Optional offer title or discount label." },
+        "offerValidFrom": { "type": "string", "description": "Optional offer start date (yyyy-MM-dd)." },
+        "offerValidUntil": { "type": "string", "description": "Optional offer end date (yyyy-MM-dd)." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": ["userId", "barcode", "storeId", "storeName", "productName", "category", "unitPriceInr", "createdAt", "updatedAt"]
+    },
+    "ShoppingTrip": {
+      "title": "ShoppingTrip",
+      "description": "An active or completed grocery shopping trip at a Karnataka supermarket.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the shopper." },
+        "storeId": { "type": "string", "description": "Supermarket ID." },
+        "storeName": { "type": "string", "description": "Supermarket display name." },
+        "city": { "type": "string", "description": "Karnataka city name." },
+        "locality": { "type": "string", "description": "Optional neighborhood or branch locality." },
+        "budgetInr": { "type": "number", "description": "Trip budget target in INR." },
+        "totalSpentInr": { "type": "number", "description": "Aggregate spend in INR." },
+        "itemCount": { "type": "integer", "description": "Total unit count in the trip." },
+        "status": { "type": "string", "enum": ["active", "completed"], "description": "Lifecycle state of the trip." },
+        "completedAt": { "type": "string", "format": "date-time", "description": "Optional server timestamp when trip was completed." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": ["userId", "storeId", "storeName", "city", "budgetInr", "totalSpentInr", "itemCount", "status", "createdAt", "updatedAt"]
+    },
+    "TripItem": {
+      "title": "TripItem",
+      "description": "An itemized grocery product scanned or entered during a shopping trip.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the shopper." },
+        "tripId": { "type": "string", "description": "Parent ShoppingTrip document ID." },
+        "barcode": { "type": "string", "description": "Optional barcode string." },
+        "name": { "type": "string", "description": "Product name." },
+        "packSize": { "type": "string", "description": "Optional pack size." },
+        "category": { "type": "string", "description": "Grocery category." },
+        "unitPriceInr": { "type": "number", "description": "Effective unit price paid in INR." },
+        "mrpInr": { "type": "number", "description": "Optional printed MRP in INR." },
+        "offerLabel": { "type": "string", "description": "Optional applied store offer label." },
+        "quantity": { "type": "integer", "description": "Item quantity (1..999)." },
+        "lineTotalInr": { "type": "number", "description": "unitPriceInr * quantity." },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp (FieldValue.serverTimestamp())." }
+      },
+      "required": ["userId", "tripId", "name", "category", "unitPriceInr", "quantity", "lineTotalInr", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Per-user shopper profile and budget settings."
+    },
+    "/users/{userId}/storeCatalog/{entryId}": {
+      "schema": { "$ref": "#/entities/StoreCatalogEntry" },
+      "description": "Per-user store-specific barcode price catalog."
+    },
+    "/users/{userId}/trips/{tripId}": {
+      "schema": { "$ref": "#/entities/ShoppingTrip" },
+      "description": "Per-user active and completed shopping trips."
+    },
+    "/users/{userId}/trips/{tripId}/items/{itemId}": {
+      "schema": { "$ref": "#/entities/TripItem" },
+      "description": "Line items inside a specific shopping trip."
+    }
+  }
+}

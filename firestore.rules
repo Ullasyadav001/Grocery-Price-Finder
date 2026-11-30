@@ -1,0 +1,189 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+             (!('email' in data) || (data.email is string && data.email.size() <= 120)) &&
+             data.defaultCity is string && data.defaultCity.size() >= 1 && data.defaultCity.size() <= 50 &&
+             data.defaultStoreId is string && data.defaultStoreId.size() >= 1 && data.defaultStoreId.size() <= 64 &&
+             data.defaultStoreName is string && data.defaultStoreName.size() >= 1 && data.defaultStoreName.size() <= 80 &&
+             data.defaultTripBudgetInr is number && data.defaultTripBudgetInr > 0 && data.defaultTripBudgetInr <= 1000000 &&
+             data.monthlyBudgetInr is number && data.monthlyBudgetInr > 0 && data.monthlyBudgetInr <= 5000000;
+    }
+
+    function isValidCatalogEntry(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.barcode is string && data.barcode.size() >= 1 && data.barcode.size() <= 64 &&
+             data.storeId is string && data.storeId.size() >= 1 && data.storeId.size() <= 64 &&
+             data.storeName is string && data.storeName.size() >= 1 && data.storeName.size() <= 80 &&
+             data.productName is string && data.productName.size() >= 1 && data.productName.size() <= 100 &&
+             (!('packSize' in data) || (data.packSize is string && data.packSize.size() <= 40)) &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 40 &&
+             data.unitPriceInr is number && data.unitPriceInr >= 0 && data.unitPriceInr <= 1000000 &&
+             (!('mrpInr' in data) || (data.mrpInr is number && data.mrpInr >= 0 && data.mrpInr <= 1000000)) &&
+             (!('offerPriceInr' in data) || (data.offerPriceInr is number && data.offerPriceInr >= 0 && data.offerPriceInr <= 1000000)) &&
+             (!('offerLabel' in data) || (data.offerLabel is string && data.offerLabel.size() <= 60)) &&
+             (!('offerValidFrom' in data) || (data.offerValidFrom is string && data.offerValidFrom.size() <= 20)) &&
+             (!('offerValidUntil' in data) || (data.offerValidUntil is string && data.offerValidUntil.size() <= 20));
+    }
+
+    function isValidTrip(data) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.storeId is string && data.storeId.size() >= 1 && data.storeId.size() <= 64 &&
+             data.storeName is string && data.storeName.size() >= 1 && data.storeName.size() <= 80 &&
+             data.city is string && data.city.size() >= 1 && data.city.size() <= 50 &&
+             (!('locality' in data) || (data.locality is string && data.locality.size() <= 60)) &&
+             data.budgetInr is number && data.budgetInr > 0 && data.budgetInr <= 1000000 &&
+             data.totalSpentInr is number && data.totalSpentInr >= 0 && data.totalSpentInr <= 10000000 &&
+             data.itemCount is int && data.itemCount >= 0 && data.itemCount <= 10000 &&
+             data.status in ['active', 'completed'] &&
+             (!('completedAt' in data) || (data.completedAt is timestamp && data.completedAt <= request.time));
+    }
+
+    function isValidTripItem(data, tripId) {
+      return data.userId is string && data.userId == request.auth.uid &&
+             data.tripId is string && data.tripId == tripId &&
+             (!('barcode' in data) || (data.barcode is string && data.barcode.size() <= 64)) &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 100 &&
+             (!('packSize' in data) || (data.packSize is string && data.packSize.size() <= 40)) &&
+             data.category is string && data.category.size() >= 1 && data.category.size() <= 40 &&
+             data.unitPriceInr is number && data.unitPriceInr >= 0 && data.unitPriceInr <= 1000000 &&
+             (!('mrpInr' in data) || (data.mrpInr is number && data.mrpInr >= 0 && data.mrpInr <= 1000000)) &&
+             (!('offerLabel' in data) || (data.offerLabel is string && data.offerLabel.size() <= 60)) &&
+             data.quantity is int && data.quantity >= 1 && data.quantity <= 999 &&
+             data.lineTotalInr is number && data.lineTotalInr >= 0 && data.lineTotalInr <= 10000000;
+    }
+
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false;
+
+      allow create: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       incoming().keys().hasAll(['userId', 'displayName', 'defaultCity', 'defaultStoreId', 'defaultStoreName', 'defaultTripBudgetInr', 'monthlyBudgetInr', 'createdAt', 'updatedAt']) &&
+                       incoming().keys().hasOnly(['userId', 'displayName', 'email', 'defaultCity', 'defaultStoreId', 'defaultStoreName', 'defaultTripBudgetInr', 'monthlyBudgetInr', 'createdAt', 'updatedAt']) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isOwner(userId) &&
+                       isValidId(userId) &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'email', 'defaultCity', 'defaultStoreId', 'defaultStoreName', 'defaultTripBudgetInr', 'monthlyBudgetInr', 'updatedAt']);
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      match /storeCatalog/{entryId} {
+        allow get: if isOwner(userId) && isValidId(entryId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(entryId) &&
+                         incoming().keys().hasAll(['userId', 'barcode', 'storeId', 'storeName', 'productName', 'category', 'unitPriceInr', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'barcode', 'storeId', 'storeName', 'productName', 'packSize', 'category', 'unitPriceInr', 'mrpInr', 'offerPriceInr', 'offerLabel', 'offerValidFrom', 'offerValidUntil', 'createdAt', 'updatedAt']) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidCatalogEntry(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(entryId) &&
+                         isValidCatalogEntry(incoming()) &&
+                         incoming().userId == existing().userId &&
+                         incoming().barcode == existing().barcode &&
+                         incoming().storeId == existing().storeId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         incoming().diff(existing()).affectedKeys().hasOnly(['storeName', 'productName', 'packSize', 'category', 'unitPriceInr', 'mrpInr', 'offerPriceInr', 'offerLabel', 'offerValidFrom', 'offerValidUntil', 'updatedAt']);
+
+        allow delete: if isOwner(userId) && isValidId(entryId);
+      }
+
+      match /trips/{tripId} {
+        allow get: if isOwner(userId) && isValidId(tripId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) &&
+                         isValidId(tripId) &&
+                         incoming().status == 'active' &&
+                         incoming().keys().hasAll(['userId', 'storeId', 'storeName', 'city', 'budgetInr', 'totalSpentInr', 'itemCount', 'status', 'createdAt', 'updatedAt']) &&
+                         incoming().keys().hasOnly(['userId', 'storeId', 'storeName', 'city', 'locality', 'budgetInr', 'totalSpentInr', 'itemCount', 'status', 'createdAt', 'updatedAt']) &&
+                         incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         isValidTrip(incoming());
+
+        allow update: if isOwner(userId) &&
+                         isValidId(tripId) &&
+                         isValidTrip(incoming()) &&
+                         existing().status == 'active' &&
+                         incoming().userId == existing().userId &&
+                         incoming().createdAt == existing().createdAt &&
+                         incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                         (
+                           (incoming().status == 'active' &&
+                            incoming().diff(existing()).affectedKeys().hasOnly(['storeId', 'storeName', 'city', 'locality', 'budgetInr', 'totalSpentInr', 'itemCount', 'updatedAt'])) ||
+                           (incoming().status == 'completed' &&
+                            incoming().completedAt is timestamp && incoming().completedAt <= request.time &&
+                            incoming().diff(existing()).affectedKeys().hasOnly(['status', 'totalSpentInr', 'itemCount', 'completedAt', 'updatedAt']))
+                         );
+
+        allow delete: if isOwner(userId) && isValidId(tripId);
+
+        match /items/{itemId} {
+          allow get: if isOwner(userId) && isValidId(tripId) && isValidId(itemId);
+          allow list: if isOwner(userId) && isValidId(tripId);
+
+          allow create: if isOwner(userId) &&
+                           isValidId(tripId) &&
+                           isValidId(itemId) &&
+                           incoming().keys().hasAll(['userId', 'tripId', 'name', 'category', 'unitPriceInr', 'quantity', 'lineTotalInr', 'createdAt', 'updatedAt']) &&
+                           incoming().keys().hasOnly(['userId', 'tripId', 'barcode', 'name', 'packSize', 'category', 'unitPriceInr', 'mrpInr', 'offerLabel', 'quantity', 'lineTotalInr', 'createdAt', 'updatedAt']) &&
+                           incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                           incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                           isValidTripItem(incoming(), tripId) &&
+                           existsAfter(/databases/$(database)/documents/users/$(userId)/trips/$(tripId));
+
+          allow update: if isOwner(userId) &&
+                           isValidId(tripId) &&
+                           isValidId(itemId) &&
+                           isValidTripItem(incoming(), tripId) &&
+                           incoming().userId == existing().userId &&
+                           incoming().tripId == existing().tripId &&
+                           incoming().createdAt == existing().createdAt &&
+                           incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                           incoming().diff(existing()).affectedKeys().hasOnly(['barcode', 'name', 'packSize', 'category', 'unitPriceInr', 'mrpInr', 'offerLabel', 'quantity', 'lineTotalInr', 'updatedAt']);
+
+          allow delete: if isOwner(userId) && isValidId(tripId) && isValidId(itemId);
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Grocery Price Finder",
+  "description": "Real-time grocery and household budget tracker for shoppers in Karnataka with live barcode scanning, store-specific pricing, budget alerts, and trip analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
