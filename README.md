@@ -1,4 +1,4 @@
-# 🛒 Grocery Price Finder
+Demo # 🛒 Grocery Price Finder
 
 A complete grocery price comparison app that helps shoppers track supermarket deals and manage budgets in real time using live barcode scanning.
 
